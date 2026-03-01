@@ -54,6 +54,7 @@ public class PlaylistManager
     {
         _logger.LogInformation("Building playlist '{PlaylistName}' from {Count} Last.fm tracks", playlistName, lastFmTracks.Count);
 
+        _logger.LogInformation("Last.fm tracks: {Tracks}", string.Join(", ", lastFmTracks.Select(t => $"{t.Artist} - {t.Name}")));
         // Match Last.fm tracks to Jellyfin library items
         var matchedItems = MatchTracksToLibrary(lastFmTracks);
         _logger.LogInformation("Matched {Matched}/{Total} tracks to library for '{PlaylistName}'", matchedItems.Count, lastFmTracks.Count, playlistName);
@@ -165,6 +166,12 @@ public class PlaylistManager
         };
 
         var result = await _jellyfinPlaylistManager.CreatePlaylist(request).ConfigureAwait(false);
+        var playlist = _libraryManager.GetItemById(result.Id) as Playlist;
+        if (playlist is not null)
+        {
+            playlist.Tags = ["trending"];
+            await _libraryManager.UpdateItemAsync(playlist, playlist.GetParent(), ItemUpdateType.MetadataEdit, CancellationToken.None);
+        }
         _logger.LogInformation("Created playlist '{Name}' with Id: {Id}", name, result.Id);
     }
 
