@@ -166,12 +166,14 @@ public class PlaylistManager
         };
 
         var result = await _jellyfinPlaylistManager.CreatePlaylist(request).ConfigureAwait(false);
-        var playlist = _libraryManager.GetItemById(result.Id) as Playlist;
-        if (playlist is not null)
+
+        if (_libraryManager.GetItemById(result.Id) is Playlist playlist)
         {
+            playlist.OpenAccess = true;
             playlist.Tags = ["trending"];
             await _libraryManager.UpdateItemAsync(playlist, playlist.GetParent(), ItemUpdateType.MetadataEdit, CancellationToken.None);
         }
+
         _logger.LogInformation("Created playlist '{Name}' with Id: {Id}", name, result.Id);
     }
 
@@ -204,7 +206,11 @@ public class PlaylistManager
                 adminUser.Id)
                 .ConfigureAwait(false);
         }
-        
+
+        playlist.OpenAccess = true;
+        playlist.Tags = ["trending"];
+        await _libraryManager.UpdateItemAsync(playlist, playlist.GetParent(), ItemUpdateType.MetadataEdit, cancellationToken).ConfigureAwait(false);
+
         _logger.LogInformation("Updated playlist '{Name}' with {Count} tracks", playlist.Name, tracks.Count);
     }
 }
