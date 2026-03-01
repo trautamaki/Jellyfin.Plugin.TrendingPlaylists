@@ -17,4 +17,7 @@
     <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.0" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Configuration/configPage.html" LogicalName="Jellyfin.Plugin.TrendingPlaylists.Configuration.configPage.html" />
+  </ItemGroup>
 </Project>
