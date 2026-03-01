@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>Trending Playlists</title>
+</head>
+<body>
+    <div id="TrendingPlaylistsConfigPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-button,emby-select,emby-checkbox">
+        <div data-role="content">
+            <div class="content-primary">
+                <form id="TrendingPlaylistsConfigForm">
+
+                    <div class="sectionTitleContainer flex align-items-center">
+                        <h2 class="sectionTitle">🎵 Trending Playlists</h2>
+                    </div>
+                    <p>Generates daily playlists based on Last.fm trending charts, matched against your library.</p>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="LastFmApiKey">Last.fm API Key</label>
+                        <input id="LastFmApiKey" name="LastFmApiKey" type="text" is="emby-input" class="emby-input" required />
+                        <div class="fieldDescription">Get a free API key at <a href="https://www.last.fm/api/account/create" target="_blank">last.fm/api</a></div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="LocalCountry">Local Trending Country</label>
+                        <input id="LocalCountry" name="LocalCountry" type="text" is="emby-input" class="emby-input" />
+                        <div class="fieldDescription">Country name as used by Last.fm (e.g. "germany", "united states", "japan")</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="PlaylistSize">Playlist Size</label>
+                        <input id="PlaylistSize" name="PlaylistSize" type="number" min="10" max="200" is="emby-input" class="emby-input" />
+                        <div class="fieldDescription">Number of tracks to fetch from Last.fm (10–200)</div>
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="GlobalPlaylistName">Global Playlist Name</label>
+                        <input id="GlobalPlaylistName" name="GlobalPlaylistName" type="text" is="emby-input" class="emby-input" />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="LocalPlaylistName">Local Playlist Name</label>
+                        <input id="LocalPlaylistName" name="LocalPlaylistName" type="text" is="emby-input" class="emby-input" />
+                    </div>
+
+                    <div class="inputContainer">
+                        <label class="inputLabel inputLabelUnfocused" for="ScheduledHour">Daily Run Hour (0–23)</label>
+                        <input id="ScheduledHour" name="ScheduledHour" type="number" min="0" max="23" is="emby-input" class="emby-input" />
+                        <div class="fieldDescription">Hour of day when the task automatically runs (server local time)</div>
+                    </div>
+
+                    <br />
+                    <div>
+                        <button is="emby-button" type="submit" class="raised button-submit block emby-button">
+                            <span>Save</span>
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+
+        <script type="text/javascript">
+            var TrendingPlaylistsConfig = {
+                pluginUniqueId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+            };
+
+            document.querySelector('#TrendingPlaylistsConfigPage').addEventListener('pageshow', function () {
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(TrendingPlaylistsConfig.pluginUniqueId).then(function (config) {
+                    document.querySelector('#LastFmApiKey').value = config.LastFmApiKey || '';
+                    document.querySelector('#LocalCountry').value = config.LocalCountry || 'united states';
+                    document.querySelector('#PlaylistSize').value = config.PlaylistSize || 50;
+                    document.querySelector('#GlobalPlaylistName').value = config.GlobalPlaylistName || '🌍 Global Trending';
+                    document.querySelector('#LocalPlaylistName').value = config.LocalPlaylistName || '📍 Local Trending';
+                    document.querySelector('#ScheduledHour').value = config.ScheduledHour ?? 3;
+                    Dashboard.hideLoadingMsg();
+                });
+            });
+
+            document.querySelector('#TrendingPlaylistsConfigForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(TrendingPlaylistsConfig.pluginUniqueId).then(function (config) {
+                    config.LastFmApiKey = document.querySelector('#LastFmApiKey').value;
+                    config.LocalCountry = document.querySelector('#LocalCountry').value;
+                    config.PlaylistSize = parseInt(document.querySelector('#PlaylistSize').value, 10);
+                    config.GlobalPlaylistName = document.querySelector('#GlobalPlaylistName').value;
+                    config.LocalPlaylistName = document.querySelector('#LocalPlaylistName').value;
+                    config.ScheduledHour = parseInt(document.querySelector('#ScheduledHour').value, 10);
+                    ApiClient.updatePluginConfiguration(TrendingPlaylistsConfig.pluginUniqueId, config).then(function () {
+                        Dashboard.processPluginConfigurationUpdateResult();
+                    });
+                });
+            });
+        </script>
+    </div>
+</body>
+</html>
